@@ -34,7 +34,7 @@ Recovery requires the same process to return to the foreground without an observ
 
 After retries, 59 apps recovered on both images, up from 54 on `7d54892`. Across the 117 / 118 comparable assignments, recoveries went from 59 → 61 and 66 → 71, crashes from 22 → 22 and 22 → 20, ANRs from 17 → 15 and 10 → 7. New observations on 16 QPR2 include a Baidu crash and ANRs in MissEvan, Jianying, Word and Fanqie. Quark had a new ANR on 17. Host load and online content can vary, so one run cannot establish causality.
 
-- Summing available counters after retries gives static shares of 99.054% / 98.652% of AOT plus JIT dispatches including anonymous code. Fast links served 99.450% / 99.730% of anonymous calls. Neither measures instruction share or time. All 47 former `0xc` cases executed dynamic code. None repeated the [matching top frame](../measurements/faults-27df6ec.tsv) and 31 recovered.
+- Each image has complete v4 counters for 119 / 120 assignments after retries. Recorded counters do not guarantee process identification. Summing the available counters gives static shares of 99.054% / 98.652% of AOT plus JIT dispatches including anonymous code. Fast links served 99.450% / 99.730% of anonymous calls. Neither measures instruction share or time. All 47 former `0xc` cases executed dynamic code. None repeated the [matching top frame](../measurements/faults-27df6ec.tsv) and 31 recovered.
 - WPS, Shuqi and Cainiao resumed after a tap on both images. Alibaba Drive hit an ANR on 16 QPR2 and recovered on 17. Amap did not recover on either system. QQ Music lost focus twice without repeating the null-stream close crash.
 - Bilibili resumed after a tap on 17 without confirmed playback. Its 16 QPR2 main thread waited in a coroutine under `DefaultGripper.trigger`. Cumulative runtime object loading took 37,548.425 ms and compiler lock wait took 0.026 ms. A single blocking cause remains unproven. Fanqie had an ANR with its main thread waiting on a synchronizer during the 16 QPR2 retry and lost focus on 17. Neither met the listening criteria this round.
 - [KOReader](../measurements/reader-27df6ec.tsv) ran separately from the 120. The [two systems](https://github.com/2026March7th/AOTC-NG/actions/runs/52009530025) opened a 240-line text, paged forward and back, opened the menu, backgrounded, resumed, closed the menu and turned another page. All 18 screen checks passed with 12,748,311 / 12,712,241 static dispatches and zero JIT dispatches or fills.
@@ -126,7 +126,7 @@ The [20 original observations](../measurements/exports-3dc6ce9.tsv) came from [1
 ## Replay
 
 ```sh
-python tests/store/replay_daily.py docs/measurements/daily-7d54892.tsv docs/measurements/daily-27df6ec.tsv --retry docs/measurements/retry-7d54892.tsv docs/measurements/retry-27df6ec.tsv
+python tests/store/replay_daily.py --dispatch docs/measurements/daily-7d54892.tsv docs/measurements/daily-27df6ec.tsv --retry docs/measurements/retry-7d54892.tsv docs/measurements/retry-27df6ec.tsv
 python tests/store/call_bench.py --long docs/measurements/calls-cpu-27df6ec.tsv
 python tests/store/call_bench.py --long docs/measurements/calls-cpu-3dc6ce9.tsv
 python tests/store/call_bench.py --long docs/measurements/calls-first-3dc6ce9.tsv

@@ -34,7 +34,7 @@
 
 相对 `7d54892`，含补测时两端都能恢复的应用从 54 增至 59 款。两版共同可测 117 / 118 组，恢复从 59 → 61 和 66 → 71，崩溃从 22 → 22 和 22 → 20，ANR 从 17 → 15 和 10 → 7。16 QPR2 新观察到百度崩溃，猫耳 FM、剪映、Word、番茄畅听发生上轮未记录的 ANR，17 新观察到夸克 ANR。系统负载与在线内容也会变化，单次差异不能确定因果。
 
-- 首测和对应补测合并后，按有计数的记录求和，静态分派占比为 99.054% / 98.652%，匿名页快速入口命中率为 99.450% / 99.730%。前者分母为 AOT 加 JIT 分派，已含匿名页。后者分母为匿名页调用。均不代表指令或耗时占比。原先 47 组 `0xc` 故障均观察到动态执行，未重现[同型栈顶](../measurements/faults-27df6ec.tsv)，31 组恢复。
+- 首测和对应补测合并后，两端各有 119 / 120 条记录含完整 v4 计数。按计数求和，静态分派占比为 99.054% / 98.652%，匿名页快速入口命中率为 99.450% / 99.730%。前者分母为 AOT 加 JIT 分派，已含匿名页。后者分母为匿名页调用。计数存在并不保证进程身份已确认。缺计数的行不计入求和，分派比例不代表指令或耗时占比。原先 47 组 `0xc` 故障均观察到动态执行，未重现[同型栈顶](../measurements/faults-27df6ec.tsv)，31 组恢复。
 - WPS、书旗和菜鸟在两端都能点击后恢复。阿里云盘在 16 QPR2 发生 ANR，17 恢复。高德两端均未恢复。QQ 音乐两端丢失焦点，未再观察到此前的空流关闭崩溃。
 - 哔哩哔哩在 17 点击后恢复，未确认播放。16 QPR2 主线程在 `DefaultGripper.trigger` 下等待协程。累计运行时静态对象装载 37,548.425 毫秒，编译锁等待 0.026 毫秒，尚不能定位到单一阻塞源。番茄畅听在 16 QPR2 补测时发生 ANR，主线程等待同步器，17 丢失焦点。本轮两端都未达到听书验证要求。
 - [KOReader 固定文档](../measurements/reader-27df6ec.tsv)另测，不计入 120 款。[双系统运行](https://github.com/2026March7th/AOTC-NG/actions/runs/52009530025)打开 240 行文本，连续翻页、回翻、打开菜单、退到后台、返回、关闭菜单后再翻页。18 个画面检查通过，静态分派 12,748,311 / 12,712,241 次，两端 JIT 分派与补编均为零。
@@ -126,7 +126,7 @@ Android 17 上三组 static 线程时间均上升，约 38%、10%、29%。16 QPR
 ## 复算
 
 ```sh
-python tests/store/replay_daily.py docs/measurements/daily-7d54892.tsv docs/measurements/daily-27df6ec.tsv --retry docs/measurements/retry-7d54892.tsv docs/measurements/retry-27df6ec.tsv
+python tests/store/replay_daily.py --dispatch docs/measurements/daily-7d54892.tsv docs/measurements/daily-27df6ec.tsv --retry docs/measurements/retry-7d54892.tsv docs/measurements/retry-27df6ec.tsv
 python tests/store/call_bench.py --long docs/measurements/calls-cpu-27df6ec.tsv
 python tests/store/call_bench.py --long docs/measurements/calls-cpu-3dc6ce9.tsv
 python tests/store/call_bench.py --long docs/measurements/calls-first-3dc6ce9.tsv
