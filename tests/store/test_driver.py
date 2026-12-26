@@ -276,6 +276,19 @@ class DriverTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             fetch_qq.manifest(True, "com.typo")
 
+    def test_temporary_redirect_retries_only_the_original_url(self):
+        url = "https://imtt.dd.qq.com/test.apk"
+        with TemporaryDirectory() as tmp, patch("time.sleep"), patch.object(fetch_qq.subprocess, "run") as run:
+            payload = Path(tmp, "payload")
+            payload.write_bytes(b"redirect")
+            run.side_effect = [CompletedProcess([], 0, stdout="302"), CompletedProcess([], 0, stdout="200")]
+            self.assertIsNone(fetch_qq.download(url, payload))
+            self.assertEqual(run.call_count, 2)
+            for call in run.call_args_list:
+                args = call.args[0]
+                self.assertEqual(args[-1], url)
+                self.assertFalse({"--continue-at", "-L", "--location"}.intersection(args))
+
     def test_download_resume_and_cache(self):
         data = io.BytesIO()
         with zipfile.ZipFile(data, "w") as apk:
@@ -308,8 +321,10 @@ class DriverTest(unittest.TestCase):
                 self.assertFalse(target.exists())
                 self.assertEqual(run.call_count, 4)
             for code, status in [(22, "404"), (0, "302"), (28, "000")]:
-                with patch.object(fetch_qq.subprocess, "run", return_value=CompletedProcess([], code, stdout=status)):
+                with patch("time.sleep"), patch.object(fetch_qq.subprocess, "run",
+                                                       return_value=CompletedProcess([], code, stdout=status)) as run:
                     self.assertEqual(fetch_qq.fetch(app, folder), f"org.test unavailable curl={code} http={status}")
+                    self.assertEqual(run.call_count, 1 if status == "404" else 2)
                     self.assertFalse(target.exists())
             target.write_bytes(payload)
             self.assertEqual(fetch_qq.validation_error(target, dict(app, abis="x86")), "abi-mismatch")
@@ -410,6 +425,27 @@ class DriverTest(unittest.TestCase):
         self.assertNotEqual(reader.fingerprint(frame, menu=True), menu)
         with self.assertRaises(ValueError):
             reader.fingerprint(Image.new("L", (720, 1100)), menu=True)
+
+    def test_reader_guide_does_not_count_as_the_document(self):
+        with TemporaryDirectory() as tmp, patch.object(reader, "OUT", Path(tmp)), \
+                patch.object(reader, "checked") as command, patch.object(reader, "shot"), \
+                patch.object(reader, "fingerprint") as digest, patch("time.sleep"):
+            current = unittest.mock.Mock()
+            self.assertEqual(reader.document_after_guide("unknown", current), "unknown")
+            command.assert_not_called()
+            first = Path(tmp, "first.png")
+            first.write_bytes(b"guide")
+            digest.side_effect = [reader.QUICKSTART, reader.PAGES["first"]]
+            self.assertEqual(reader.document_after_guide(reader.QUICKSTART, current), reader.PAGES["first"])
+            self.assertEqual(Path(tmp, "quickstart.png").read_bytes(), b"guide")
+            command.assert_called_once_with(reader.OPEN_DOCUMENT)
+            self.assertEqual(current.call_count, 3)
+            Path(tmp, "quickstart.png").rename(first)
+            digest.side_effect = None
+            digest.return_value = reader.QUICKSTART
+            with self.assertRaisesRegex(RuntimeError, "chapter.txt"):
+                reader.document_after_guide(reader.QUICKSTART, current)
+            self.assertEqual(command.call_count, 2)
 
     def test_reader_play_button(self):
         # White triangle on the pinned 720x1280 mini-player. Store the spans

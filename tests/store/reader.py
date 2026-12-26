@@ -1,6 +1,7 @@
 """KOReader navigation regression on a fresh, offline, disposable AVD only."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -12,6 +13,9 @@ from drive import foreground, profiles, sh, shot
 PKG = "org.koreader.launcher"
 APK = "89cecbe06eacd2ff7d91e37152d6beeb52809f2ca38060b6515ed8b00d152412"
 OUT = Path("evidence/reader")
+OPEN_DOCUMENT = ("am start -a android.intent.action.VIEW -d file:///sdcard/Download/chapter.txt "
+                 f"-t text/plain -n {PKG}/.MainActivity")
+QUICKSTART = "21bc624b618b8596bacad3af2f59d564d1b066f9df9ad112dd9cf1c84e3d05a7"
 # Body digests from the original 15-page fixture on both pinned images.
 PAGES = {
     "first": "174348023227e6a8c5119a7b486b22837bd01fe098b55f6270236a87fc77e25e",
@@ -60,9 +64,27 @@ def install():
     checked("logcat -c")
 
 
-def navigate():
-    checked(f"am start -a android.intent.action.VIEW -d file:///sdcard/Download/chapter.txt "
-            f"-t text/plain -n {PKG}/.MainActivity")
+def document_after_guide(first, current):
+    if first != QUICKSTART:
+        return first
+    # v2026.07.1 may consume the original VIEW intent on first launch.
+    # Preserve the guide, resend exactly once, and require the same PID.
+    current()
+    (OUT / "first.png").rename(OUT / "quickstart.png")
+    checked(OPEN_DOCUMENT)
+    for _ in range(8):
+        time.sleep(2)
+        current()
+        first = fingerprint(shot(OUT / "first.png"))
+        if first == PAGES["first"]:
+            return first
+    raise RuntimeError("reader did not open chapter.txt after the quickstart guide")
+
+
+def navigate(require_guide=False):
+    launcher = (f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
+                f"-f 0x10200000 -n {PKG}/.MainActivity")
+    checked(launcher if require_guide else OPEN_DOCUMENT)
     time.sleep(3)
     pid = checked("pidof " + PKG)
     if not pid.isdigit():
@@ -98,6 +120,10 @@ def navigate():
         for label, x, y in (("first", 535, 900), ("second", 946, 905), ("third", 946, 905),
                             ("back2", 110, 900), ("back1", 110, 900), ("menu", 540, 135)):
             pages[label] = step(label, x, y)
+            if label == "first":
+                if require_guide and pages[label] != QUICKSTART:
+                    raise RuntimeError("expected the pinned first-run guide")
+                pages[label] = document_after_guide(pages[label], current)
             print(label, pages[label][:16], flush=True)
         (OUT / "pages.json").write_text(json.dumps(pages, indent=2))
         if pages != dict(PAGES, back1=PAGES["first"], back2=PAGES["second"]):
@@ -106,8 +132,7 @@ def navigate():
         time.sleep(3)
         if foreground(PKG):
             raise RuntimeError("reader did not background")
-        checked(f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "
-                f"-f 0x10200000 -n {PKG}/.MainActivity")
+        checked(launcher)
         time.sleep(4)
         current()
         resumed = shot(OUT / "resume.png")
@@ -131,7 +156,7 @@ def navigate():
 if __name__ == "__main__":
     install()
     try:
-        navigate()
+        navigate(require_guide=os.environ.get("AOTC_READER_GUIDE") == "1")
     finally:
         (OUT / "logcat.txt").write_text(sh("logcat -d", seconds=30))
         (OUT / "exit.txt").write_text(sh("dumpsys activity exit-info " + PKG))
