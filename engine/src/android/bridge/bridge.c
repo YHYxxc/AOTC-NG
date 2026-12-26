@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
    Copyright 2026 the ScarletNX contributors */
 /* Translate immutable ELF text before execution. Hybrid mode can recover
-   an indirect landing site missing from an otherwise ready AOT module. */
+   an indirect landing site in an AOT module or dispatch a registered guest
+   mapping outside the static window. */
 #include "android/bridge/bridge.h"
 #include "android/bridge/hle_impl.h"
 #include "android/bridge/hle.h"
@@ -322,6 +323,8 @@ static GuestFn recover_entry(uint64_t pc) {
 }
 
 #ifdef __ANDROID__
+#include "android/bridge/dynamic_code.inc"
+
 /* Native libraries can pass a process-local platform function pointer
    through shared data. Only resolve known entries through typed guest
    adapters. Unknown addresses must never be called or translated. */
@@ -365,6 +368,7 @@ static void miss(CPU* c, u64 pc) {
        A missing translation inside the window remains a bridge error. */
     if (pc < b.lo || pc >= b.hi) {
         int saved = errno;
+        if (b.hybrid && dispatch_dynamic(c, pc, saved)) return;
         uint64_t target = platform_entry(pc);
         errno = saved;
         if (target >= b.exports_base && target < b.hi && compiled(target)) {
