@@ -52,6 +52,10 @@ ARM64 执行要求安装 ABI 为 `arm64-v8a`，且 AOT 和 JIT 分派数之和�
 
 [48 组崩溃或 ANR 的证据](../measurements/round-9-failures.tsv)按包和系统列出。23 组 ANR 中有 12 组启动超时、10 组输入超时和 1 组服务超时，22 组取得主线程栈。`fault_cluster.py` 未发现符合旧版 `0xc` 读故障条件的墓碑，无法据此认定全部根因已消除。8 组出现 `NO_CODE`。其中快看漫画、驾考宝典和搜狐视频在 16 QPR2 均指向 `linker64+0x18f8f0`，在 17 均指向 `linker64+0x19bff0`。报告脚本之前只接受以 `.so` 结尾的名称，现已单独保留系统链接器的相对偏移。另两组来自 Faceu，未解析到平台偏移。下一步优先定位这三款应用共有的跨模块调用，并把 Keep 的启动时间拆分到编译、动态执行和 JNI。
 
+[跨版本核对的 24 条记录](../measurements/round-9-no-code.tsv)来自 C、D、G 三版，每版均为同四款应用的八个系统分配项。按故障进程和线程回看最后一条 `[LOAD]` 事件，快看漫画和搜狐视频均为 `enter libmsaoaidsec.so`，驾考宝典为 `enter libxloader.so`，Faceu 为 `OK libmetasec_ml.so`。同一系统的加载阶段、库名和已知平台偏移在三版之间保持一致。该组现象早于 PR #10。最近一次加载记录只能帮助选择复现时机，无法确认实际调用方。不要按宿主偏移硬编码跳转。
+
+在上述五组首测和补测产物各自的解压目录运行 `python3 tests/store/fault_cluster.py evidence misses.tsv --no-code`，其中 `evidence` 指包含 `store-*` 的目录。C、D 首测、D 补测、G 首测、G 补测应分别得到 8、8、0、7、1 条。按桥摘要、系统和包名与每日清单核对。驱动最多记录前 20 条应用错误，这五组每个分配项最多 16 条。
+
 ## 应用专项
 
 - **Jump 3.30.47**。C 和 D 在两个系统上都记到崩溃，G 两边都记录了功能点击、画面变化和恢复。[独立的四款应用复测](https://github.com/2026March7th/AOTC-NG/actions/runs/53287710497)先用原厂 NDK Translation，再用 G，Jump 两边均再次恢复。[这 16 条记录](../measurements/round-9-controls.tsv)按固定顺序采集，不能用于速度排名。NDK 没有 AOTC 计数器。
@@ -125,4 +129,4 @@ python3 tests/store/call_bench.py "$m/round-9-calls-pg.tsv" --long --reuse \
 python3 scripts/review.py --check --verify-history
 ```
 
-本次集成新增的[审查记录](ledger.tsv)在当前版本覆盖 18 个文件的 3,018 行。按[当前清单](inventory.tsv)累计 30,626 / 40,302 行（75.99%），第八轮为 27,968 / 39,766。只计匹配当前 Git 对象的行区间，故低于 PR 当时的覆盖率。上游依赖和无源码二进制未计入。上游[运行时检查](https://github.com/YHYxxc/AOTC-NG/actions/runs/53289968446)和[预构建流水线](https://github.com/YHYxxc/AOTC-NG/actions/runs/53291020610)分别通过 6 项和 5 项检查。上游在 `bb1ca6c` 重建，解压后 103 个文件的内容和权限均与 G 的测试包一致。两次打包的顺序和时间戳不同。上游 `prebuilt.zip` 的 SHA-256 为 `6cecd6bca1b7c15edaab48aef1702a2bcba4878450a306afa514f00b1e77861c`。
+本次集成新增的[审查记录](ledger.tsv)在当前版本覆盖 20 个文件的 3,187 行。按[当前清单](inventory.tsv)累计 30,721 / 40,397 行（76.05%），第八轮为 27,968 / 39,766。只计匹配当前 Git 对象的行区间，故低于 PR 当时的覆盖率。上游依赖和无源码二进制未计入。上游[运行时检查](https://github.com/YHYxxc/AOTC-NG/actions/runs/53289968446)和[预构建流水线](https://github.com/YHYxxc/AOTC-NG/actions/runs/53291020610)分别通过 6 项和 5 项检查。上游在 `bb1ca6c` 重建，解压后 103 个文件的内容和权限均与 G 的测试包一致。两次打包的顺序和时间戳不同。上游 `prebuilt.zip` 的 SHA-256 为 `6cecd6bca1b7c15edaab48aef1702a2bcba4878450a306afa514f00b1e77861c`。
