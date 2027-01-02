@@ -56,6 +56,18 @@ The [24 cross-build records](../measurements/round-9-no-code.tsv) cover the same
 
 Run `python3 tests/store/fault_cluster.py evidence misses.tsv --no-code` once per extracted artifact set, with `evidence` pointing to the directory containing `store-*`. Expect 8, 8, 0, 7 and 1 rows for C, D, D retry, G and G retry respectively. Match each row to the daily tables by bridge digest, API and package. The driver retains the first 20 app failure records. No assignment in these five sets exceeded 16.
 
+## Loading delays in Bilibili and iQIYI
+
+The [189 assignments with a load of libmsaoaidsec.so](../measurements/round-9-loads.tsv) include successful cases across all three builds. Matching `[LOAD] enter` to `OK` by app process and system thread gives 51/61 completed assignments for C, 53/63 for D and 54/65 for G. In the remaining 31 assignments the log ended without `OK` or `FAIL`. There were no partial completions.
+
+Filtering the three daily tables for `dynamic_calls=59` and `dynamic_builds=51` returns exactly those 31 assignments. These counters cover the app as a whole. This correlation cannot identify one library's work or serve as a runtime decision rule.
+
+- Kuaikan and Sohu Video account for 12 assignments with the system linker offsets described above. SMZDM left the app in six. The 12 ANRs across iQIYI and iQIYI Lite all had a loading thread sampled in `pthread_join`. The remaining assignment was Bilibili on 16 QPR2 with G.
+- In that Bilibili sample, the main thread was in `DefaultGripper.trigger` after consent. Three workers waited on a single `java.lang.Runtime` monitor. Its owner was in `Runtime.nativeLoad` with an outstanding load. The trace does not establish a direct dependency between the main thread and these workers. In a separate G comparison on 17 the initialization stack for the same library included `miss` and `signals_fault`. Another process timed out in that run as well. No single cause explains all observed ANRs on this evidence.
+- Next, measure initialization boundaries, wait targets and repeated signals in isolated tests. Keep completed loads as controls and check whether the waits disappear after each change.
+
+For replay, join the daily results after retries by bridge digest, API, package, version and shard. Use the driver's process ownership rules for raw logs. Count `[ART] DumpJavaStack` events only on the loading thread during that load in `stack_dumps`. For outstanding loads, match worker samples by process ID and system thread ID. Record the presence of `pthread_join` in `join_sample`. Count `runtime_waiters` only when process, ART owner thread and monitor identity all agree. A dash means no matching sample or monitor evidence.
+
 ## App observations
 
 - **Jump 3.30.47** crashed on both images with C and D. G recorded a feature tap, redraw and clean resume on both. A [four-app check](https://github.com/2026March7th/AOTC-NG/actions/runs/53287710497) ran stock NDK Translation first and G second. Jump resumed on both again. The [16 observations](../measurements/round-9-controls.tsv) use a fixed order and provide no speed ranking. Stock NDK has no AOTC dispatch counters.
@@ -99,6 +111,8 @@ Within each build and image the four modes ran on the same Intel host in randomi
 | G · 17 | 1.2706 | 0.7470 | 0.8445 |
 
 G delivered an estimated 85.6% and 78.7% of native throughput. It took 35.1% longer than Houdini on 16 QPR2 and 15.6% less time on 17. On each image five workloads were more than 10% slower than the faster competing translator. FP64 was 165.19% and 177.88% slower. G's calling-thread CPU ratios to Houdini were 1.0424 and 0.9724. **The native and overall leadership targets remain open.** These results apply only to the compute probes. Graphics, full media decoding, app cold and warm starts, feature latency and three repeated stability rounds remain unmeasured in this comparison.
+
+Omitting each workload in turn checks sensitivity to the sample. On Android 17 the eight-workload wall time ratios for G range from 0.7277 to 1.0067 against Houdini and 0.6350 to 1.0126 against NDK Translation. Both upper bounds come from omitting the JNI test, which calls `GetArrayLength` 50,000 times per sample. The 16 QPR2 range against Houdini is 1.2413 to 1.4814. The primary comparison retains all nine workloads.
 
 - [C timings](../measurements/round-9-four-C.tsv) · [Hosts and order](../measurements/round-9-four-C-info.tsv) · [Apps](../measurements/round-9-four-C-apps.tsv) · [Round 8 replay](https://github.com/2026March7th/AOTC-NG/actions/runs/53246041051)
 - [D timings](../measurements/round-9-four-D.tsv) · [Hosts and order](../measurements/round-9-four-D-info.tsv) · [Apps](../measurements/round-9-four-D-apps.tsv) · [16 QPR2](https://github.com/2026March7th/AOTC-NG/actions/runs/53284276026) · [17](https://github.com/2026March7th/AOTC-NG/actions/runs/53283619496)

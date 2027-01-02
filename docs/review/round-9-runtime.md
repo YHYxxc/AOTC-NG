@@ -56,6 +56,18 @@ ARM64 执行要求安装 ABI 为 `arm64-v8a`，且 AOT 和 JIT 分派数之和�
 
 在上述五组首测和补测产物各自的解压目录运行 `python3 tests/store/fault_cluster.py evidence misses.tsv --no-code`，其中 `evidence` 指包含 `store-*` 的目录。C、D 首测、D 补测、G 首测、G 补测应分别得到 8、8、0、7、1 条。按桥摘要、系统和包名与每日清单核对。驱动最多记录前 20 条应用错误，这五组每个分配项最多 16 条。
 
+## 哔哩哔哩和爱奇艺的加载等待
+
+为检查加载时间与故障的关系，我们保留了三版中所有观察到 `libmsaoaidsec.so` 开始加载的[189 个分配项](../measurements/round-9-loads.tsv)，包括成功样本。按应用进程与系统线程配对 `[LOAD] enter` 和 `OK`。C 有 51/61 组、D 有 53/63 组、G 有 54/65 组全部加载完成。其余 31 组在记录结束前均未见 `OK` 或 `FAIL`，也没有部分完成的分配项。
+
+在三版每日清单中按 `dynamic_calls=59` 且 `dynamic_builds=51` 筛选，所得分配项与这 31 组完全相同。计数是应用级累计值，不能归入单个库。这是本轮数据中的关联，不能用作运行时判断条件。
+
+- 这 31 组中，快看漫画和搜狐视频共 12 组出现上文的系统链接器偏移，什么值得买 6 组离开应用。爱奇艺和爱奇艺极速版共 12 组 ANR，加载线程的采样栈均含 `pthread_join`。另 1 组是 G 的哔哩哔哩 16 QPR2 测试。
+- 哔哩哔哩该次采样中，主线程停在协议点击后的 `DefaultGripper.trigger`。3 个工作线程等待同一个 `java.lang.Runtime` 监视器，持锁线程在 `Runtime.nativeLoad`，其最近一次加载尚未返回。不能确认主线程直接依赖这 3 个线程。另一次 G 的 17 对照中，同名库的初始化栈经过 `miss` 和 `signals_fault`。该次运行还出现过其他进程的超时，不能据此解释所有 ANR。
+- 下一步在隔离测试中记录初始化的起止、等待对象和重复信号次数。保留成功加载的应用作对照，逐项核实等待是否随修复消失。
+
+复核时按桥摘要、API、包名、版本和分片关联首测与补测后的每日清单。原始日志按驱动的进程归属匹配，`stack_dumps` 只统计该线程加载期间的 `[ART] DumpJavaStack` 事件。对未完成加载的线程，用进程号和系统线程号关联 ANR 工作线程样本。`join_sample` 记录栈中是否出现 `pthread_join`，`runtime_waiters` 只统计同时匹配进程、ART 持锁线程和监视器标识的等待者。缺少可核对的栈或监视器时保留 `-`。
+
 ## 应用专项
 
 - **Jump 3.30.47**。C 和 D 在两个系统上都记到崩溃，G 两边都记录了功能点击、画面变化和恢复。[独立的四款应用复测](https://github.com/2026March7th/AOTC-NG/actions/runs/53287710497)先用原厂 NDK Translation，再用 G，Jump 两边均再次恢复。[这 16 条记录](../measurements/round-9-controls.tsv)按固定顺序采集，不能用于速度排名。NDK 没有 AOTC 计数器。
@@ -99,6 +111,8 @@ Keep 在 G 两边均启动超时，独立复测中 NDK 均恢复。16 QPR2 首�
 | G · 17 | 1.2706 | 0.7470 | 0.8445 |
 
 G 对原生的吞吐量估计分别为 85.6% 和 78.7%。G 在 16 QPR2 比 Houdini 多用 35.1% 的时间，在 17 少用 15.6%。两套系统各有五项比单项较快的对照翻译器慢超过 10%，其中双精度分别慢 165.19% 和 177.88%。按调用线程 CPU 时间对比 Houdini，几何平均值为 1.0424 和 0.9724。**未达到接近原生或全面领先的目标。** 缺少图形、完整媒体解码、应用冷暖启动、功能响应及三轮稳定性对照，以上数字只适用于这些计算任务。
+
+将九项各自轮流去掉一次，只用于检查结论对样本的敏感性。G 在 Android 17 上对 Houdini 的八项耗时比范围为 0.7277–1.0067，对 NDK Translation 为 0.6350–1.0126。两组上限均来自去掉 JNI 项，这一项连续调用 50,000 次 `GetArrayLength`。在 16 QPR2 上对 Houdini 的范围为 1.2413–1.4814。正式结果均保留全部九项。
 
 - [C 计时](../measurements/round-9-four-C.tsv) · [宿主和顺序](../measurements/round-9-four-C-info.tsv) · [应用](../measurements/round-9-four-C-apps.tsv) · [第八轮运行复算](https://github.com/2026March7th/AOTC-NG/actions/runs/53246041051)
 - [D 计时](../measurements/round-9-four-D.tsv) · [宿主和顺序](../measurements/round-9-four-D-info.tsv) · [应用](../measurements/round-9-four-D-apps.tsv) · [16 QPR2](https://github.com/2026March7th/AOTC-NG/actions/runs/53284276026) · [17](https://github.com/2026March7th/AOTC-NG/actions/runs/53283619496)

@@ -165,6 +165,7 @@ docs/measurements/round-9-four-G-invalid37-apps.tsv	data	c90a2bd881788cf876024b1
 docs/measurements/round-9-four-G-invalid37.tsv	data	ae0d9eb1f38433a36a5508ef200512a56a8b67a1	433	0
 docs/measurements/round-9-four-G.tsv	data	40165c7f852ea19a187893142db33b3f20db8861	865	0
 docs/measurements/round-9-hot.tsv	data	96dd641ed1d4f96b6e1dace844772170b75319ef	9	0
+docs/measurements/round-9-loads.tsv	data	727ba344b12af144c766936054d985d8574e38ad	190	0
 docs/measurements/round-9-no-code.tsv	data	0fdc2b9f14277e6c957494979dea76df2f82d6fc	25	0
 docs/measurements/round-9-objects-pg.tsv	data	21fb20b61e93f5d02c9536ae3b14507bbd0966a7	33	0
 docs/measurements/round-9-pdf.tsv	data	6c2f692a705f150b0653dcc2adf3c91b73ca234f	5	0
@@ -237,8 +238,8 @@ docs/review/round-7.en.md	documentation	c0d58f12afeabd1bbffab8d370eba84c3c522cdd
 docs/review/round-7.md	documentation	f20f18ef49d9879684eb9b928c536f1b9f5774ed	70	0
 docs/review/round-8.en.md	documentation	70d24876148f82ee00ff16dcdeff2571448cf3ef	122	0
 docs/review/round-8.md	documentation	0f6122184443d5d484bf493358313428957269c5	122	0
-docs/review/round-9-runtime.en.md	documentation	8b981e980a3f078e0ea066ef53c404d87d6b3d30	132	0
-docs/review/round-9-runtime.md	documentation	d57ac2e516e9bdb2eb8f724409034d9ca73485dd	132	0
+docs/review/round-9-runtime.en.md	documentation	2628fc57ac9bef28c414de588b713efdc751a70e	146	0
+docs/review/round-9-runtime.md	documentation	c79fa16a9d0293905a9503f325797a910aa92b5a	146	0
 docs/review/round-9.en.md	documentation	4d7434831a8a308ac06037244796e0397254234e	31	0
 docs/review/round-9.md	documentation	3e53cf53e57bfae537f6f13dd0976e07e228feb4	31	0
 docs/review/unverified-history.tsv	data	9a1d69c6766d30c02dde52e4c10f98d2fbe783ff	2	0
