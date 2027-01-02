@@ -18,6 +18,10 @@ FIELDS = ("mode", "package", "version", "status", "abi", "loaded", "mapped", "co
           "dynamic_calls", "dynamic_builds", "dynamic_links", "dynamic_changes", "dynamic_ms",
           "jit_percent", "prepared", "prepare_ms")
 STABLE = {"observed", "unchanged"}
+# Only expose an ELF basename and relative offset, never a path or a register.
+PLATFORM_MISS = re.compile(
+    r"aotc-fatal: NO_CODE outside guest text: "
+    r"((?:linker64|[A-Za-z0-9_][A-Za-z0-9_.+-]*\.so)\+0x[0-9a-fA-F]{1,16})(?= |$)", re.MULTILINE)
 
 
 def first_trial(log):
@@ -136,11 +140,7 @@ def read_results(folder, restart=0, *, include_timings=True, unprepared=False):
                 if errors:
                     row["bridge_errors"] = ",".join(dict.fromkeys(errors))
                 # Keep bridge_errors byte-compatible with the pinned daily matrix.
-                # Android's 64-bit linker has no .so suffix. Keep only its
-                # basename or a library name and the relative ELF offset.
-                misses = re.findall(r"aotc-fatal: NO_CODE outside guest text: "
-                                    r"((?:linker64|[A-Za-z0-9_][A-Za-z0-9_.+-]*\.so)\+0x[0-9a-fA-F]{1,16})(?= |$)",
-                                    failures, re.MULTILINE)
+                misses = PLATFORM_MISS.findall(failures)
                 if misses:
                     row["platform_misses"] = ",".join(dict.fromkeys(misses))
                 actions = row.get("actions", [])

@@ -471,7 +471,7 @@ tests/packed_reloc.c	source	d31506f1a778054913dfe636353c0e8c6f2d9c2e	42	42
 tests/placement.c	source	9ee2175b2b112a770b0959e3d36aa383ac4f8866	30	30
 tests/source_map.c	source	ec789d3055c127ffc1a97e06b222411e45f33543	54	54
 tests/static_entries.c	source	13fe00dbe5748b03e957097affc83fb203b4d8a9	71	71
-tests/store/README.md	documentation	f604fde5168fa7c62026f3e9507bbecff5f6c1ae	171	0
+tests/store/README.md	documentation	91ebe6450e2cc0b20d99f6152c235a680880dfe7	174	0
 tests/store/apps.tsv	data	3d256eb57502155757d698f1b822dd8a2f78e217	178	0
 tests/store/benchmark.sh	source	867835b78ec797b8f1e07e8869849e5c2a90cf50	114	114
 tests/store/cache_pair.py	source	3cacebb70548eaae80fa94f61cb2499cdfa70f78	103	103
@@ -484,7 +484,7 @@ tests/store/document/AndroidManifest.xml	source	819f6dedb62b9da278be4305119cf768
 tests/store/document/Source.java	source	5d28687bb42b29a6e9b76de4636c130bc4513608	73	73
 tests/store/document/build.sh	source	8d4202462781c2fdd27528530876ec1ffc75bb2e	18	18
 tests/store/drive.py	source	71a9980df7e50f1f283f0687fc5a9acef5f379b7	703	72
-tests/store/fault_cluster.py	source	874624fbe451ca9d6dec4a80985923264a34d95e	74	74
+tests/store/fault_cluster.py	source	314176829a0203f7440f1315b45de7f628a37516	120	0
 tests/store/fetch.py	source	8013c5174b6968522b064d7115d66df1349ec044	56	56
 tests/store/fetch_qq.py	source	8bea1e0778490c9ac1f92bafed0284818597e5be	116	116
 tests/store/interactions.py	source	c73b64680fef2a12ed3fa010d292dd4840f74792	187	187
@@ -497,7 +497,7 @@ tests/store/prepare_pair.py	source	c7ab82dbbe5fecb355d0a5aedd66eb214070624b	68	6
 tests/store/probe.sh	source	8ef4b86d39f07a99b8868c1125aa61b570856729	36	36
 tests/store/reader.py	source	43f090e8d9ad95dd99e6fd4e1249b25f70390473	162	162
 tests/store/replay_daily.py	source	f8ce8ed93041099547b6681fdf8e4a06c8d4dc82	118	118
-tests/store/report.py	source	f58cf36d698266c77c5199cbf6c40fc917b4c9ab	235	235
+tests/store/report.py	source	cafbc1af9589461d4faab469b13cf2a93525ec25	235	0
 tests/store/run.sh	source	86f93a896157209f628e259e970c896d23108e53	161	94
 tests/store/start-avd.sh	source	1cdf34c14e7d20b17274249727be8359ebcc0816	29	29
 tests/store/startup.tsv	data	fd7c560c41a8f55d85982ddceb4b47c8b1c57400	35	0
@@ -506,6 +506,7 @@ tests/store/test_anr.py	source	fea419ea96fa5d63138d34cc1a807037c4ebb1f9	38	38
 tests/store/test_call_bench.py	source	9bb44347b01b559478fae994ec80599f2830060f	165	165
 tests/store/test_document.py	source	10d0bdeb8cb8b456101c3daaab4cfc6fe20bfde7	175	60
 tests/store/test_driver.py	source	b37735789354632c7c18258b0156e6618b4e6ea6	1168	184
+tests/store/test_fault_cluster.py	source	ca592f7f27d63951673e15c61d2f05d1596147bd	49	0
 tests/store/test_suite.py	source	2927e1e41523dc199dc16d7585c84f8582d683fb	228	228
 tests/store/workloads.c	source	317d166b351a9cb15d2d736327cc1435176b7639	115	115
 tests/store/yingyongbao.py	source	e05c896f46716e93b02e26372b32551db880b888	557	304

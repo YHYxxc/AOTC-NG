@@ -46,11 +46,14 @@ For paired artifacts, use the command above with the exact space-separated packa
 
 选择 `daily120` 会在 Android 16 QPR2 和 17 上各测试同一组 120 个安装包。`daily120.tsv` 固定包名、版本、ABI、签名和摘要。`baseline_api` 仅用于复核早期每款单系统的结果。默认断网。只有 `daily120` 可手动启用 `online`，允许临时容器访问公网 DNS、HTTP 和 HTTPS。`offline_dialogs` 是独立的普通隐私提示开关，联网时也需明确选择。测试设备不使用个人账号。
 
+`--no-code` 逐条匹配驱动已归属到应用的错误和 `events.txt` 原文，按进程和线程区分最近一次 `[LOAD]` 事件。`enter` 表示开始加载，`OK` 表示加载成功。无法核对加载名称或平台偏移时写 `-`。最近加载的库无法证明故障指令来自该库。驱动的 `failures` 最多保留 20 条记录，用满时需另查完整事件日志。
+
 解压每组产物并保留 `store-*/` 目录。使用实际装载的 `libaotc.so` 的 SHA-256 生成汇总。版本、下载摘要和挂载摘要必须匹配。缺失行留在表内并使命令报错，不能用其他样本替代。
 
 ```sh
 python3 tests/store/daily_matrix.py evidence "$BRIDGE_SHA256" matrix.tsv
 python3 tests/store/fault_cluster.py evidence faults.tsv
+python3 tests/store/fault_cluster.py evidence misses.tsv --no-code
 python3 tests/store/daily_matrix.py baseline 277bba41be4d217fb2579db95fdb9f4cd233d6053bfbed00f4f7245e2379e875 baseline.tsv --baseline
 ```
 
