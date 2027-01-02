@@ -189,7 +189,7 @@ docs/review/README.en.md	documentation	178aeea6a167041463c334616f973a8ec7ed63a2	
 docs/review/README.md	documentation	36ca33027fa47d88284ac8d959ea6bfd0b0c5a94	41	0
 docs/review/activity-test.en.md	documentation	97316c54af34bb27a1611ebf714638840aed235a	68	0
 docs/review/activity-test.md	documentation	d2bc56d14af62af180052471369d50b366d0febd	68	0
-docs/review/ledger.tsv	data	1a071c9ce69d4c8751df18f5f49e0cdd0e65437b	386	0
+docs/review/ledger.tsv	data	d071d0f0ea7e6c1fc3cd47bf853d3a4b48c96d29	389	0
 docs/review/round-1.en.md	documentation	c84dee203ad8b6dccdcbada147e785ad8ae3e997	73	0
 docs/review/round-1.md	documentation	522cdba43cc9219cc244f5e3236e107565f005c3	73	0
 docs/review/round-2.en.md	documentation	606c87e8b354855f511f7ed939df2e824648d4a8	98	0
@@ -455,7 +455,7 @@ tests/store/drive.py	source	71a9980df7e50f1f283f0687fc5a9acef5f379b7	703	72
 tests/store/fault_cluster.py	source	874624fbe451ca9d6dec4a80985923264a34d95e	74	74
 tests/store/fetch.py	source	8013c5174b6968522b064d7115d66df1349ec044	56	56
 tests/store/fetch_qq.py	source	8bea1e0778490c9ac1f92bafed0284818597e5be	116	116
-tests/store/interactions.py	source	c73b64680fef2a12ed3fa010d292dd4840f74792	187	0
+tests/store/interactions.py	source	c73b64680fef2a12ed3fa010d292dd4840f74792	187	187
 tests/store/navigation.py	source	5503d44ec47baaef355b30439aefb01abc4a0f4f	186	186
 tests/store/network.sh	source	e35214edd050eb73ebf68a526b515c0e33cb2bba	17	17
 tests/store/paired_apps.py	source	5af5e3d7e4b7a0c584136128e8424cd8971c42b0	117	117
@@ -473,10 +473,10 @@ tests/store/suite.py	source	f95002d13bc291ddead94dd868ea5b84b84d1ff9	239	239
 tests/store/test_anr.py	source	fea419ea96fa5d63138d34cc1a807037c4ebb1f9	38	38
 tests/store/test_call_bench.py	source	9bb44347b01b559478fae994ec80599f2830060f	165	165
 tests/store/test_document.py	source	10d0bdeb8cb8b456101c3daaab4cfc6fe20bfde7	175	60
-tests/store/test_driver.py	source	2c1cbe55a1e9b11f5666609d3e6874c1f96e769c	1152	0
+tests/store/test_driver.py	source	2c1cbe55a1e9b11f5666609d3e6874c1f96e769c	1152	136
 tests/store/test_suite.py	source	2927e1e41523dc199dc16d7585c84f8582d683fb	228	228
 tests/store/workloads.c	source	317d166b351a9cb15d2d736327cc1435176b7639	115	115
-tests/store/yingyongbao.py	source	e05c896f46716e93b02e26372b32551db880b888	557	0
+tests/store/yingyongbao.py	source	e05c896f46716e93b02e26372b32551db880b888	557	304
 tests/store/yingyongbao.tsv	data	c4997f949c5a1793fbd0e4b72e40100136bb7435	291	0
 tests/stubs/common/cpu/aarch64/cpu.h	source	ca275b38cd33b99514b88c6d322f4c4fdef99c8f	60	60
 tests/system_image.py	source	8b3f59c99adf419d783b736d72f171fec42552a2	60	60
