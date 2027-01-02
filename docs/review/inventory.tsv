@@ -2,7 +2,7 @@ path	kind	blob	lines	reviewed
 .gitattributes	source	3226f65805fc08cf85ee218a317b3ed0ab0a7c4e	8	8
 .github/workflows/compatibility.yml	source	81d17b78e79c098e6af0377f18bb7d19f6fe7e6d	138	138
 .github/workflows/pr-check.yml	source	bdd240d5cde9d460226ea547b6e99fd64378ae62	182	44
-.github/workflows/prebuilt.yml	source	78e97a4a7108e9b50f97846f0bbe5be6b2970dfc	177	18
+.github/workflows/prebuilt.yml	source	d9facf93dff4381358cb32305499e19a190f5c4d	177	0
 .gitignore	documentation	4531d6188a7bdd86d4fdb17ed833d3024056af9c	9	0
 Android.mk	source	0875d1a2fcb624a47d5c2db230e582b841a1b65e	51	51
 CREDITS.md	documentation	0b80ae469141356d3c4f06aa2feb801bc0b05ffc	182	0

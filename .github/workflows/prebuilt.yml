@@ -27,7 +27,7 @@ jobs:
           clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Iengine/src \
             tests/gles2_copy.c -o "$RUNNER_TEMP/gles2_copy"
           "$RUNNER_TEMP/gles2_copy"
-          python3 scripts/test_review.py
+          python3 -m unittest discover -s scripts -p 'test_*.py'
           python3 tests/store/test_suite.py
           python3 tests/store/test_call_bench.py
           bash tests/dynamic_memory.sh
