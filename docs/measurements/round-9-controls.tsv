@@ -1,0 +1,17 @@
+api	package	version	mode	order	bridge_sha256	status	abi	opened	tapped	feature_changed	background	resumed	same_process	crash	anr	recovered	arm64_executed	aot_dispatches	jit_dispatches	compile_wait_ms	dynamic_calls	dynamic_builds
+36	com.baidu.searchbox	15.88.0.10	ndk	1	af88b2c19b7d645c448e1a8808adc34a5df2f6950c75da39252253ea61c8e0d5	feature-observed	arm64-v8a	True	True	True	True	True	True	False	False	True	-	-	-	-	-	-
+36	com.baidu.searchbox	15.88.0.10	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	resume-failed	arm64-v8a	True	True	False	True	False	True	False	False	False	True	109363385	2215	5.754	1606	801
+36	com.gotokeep.keep	9.1.170	ndk	1	af88b2c19b7d645c448e1a8808adc34a5df2f6950c75da39252253ea61c8e0d5	tap-only	arm64-v8a	True	True	-	True	True	True	False	False	True	-	-	-	-	-	-
+36	com.gotokeep.keep	9.1.170	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	anr	arm64-v8a	-	-	-	-	-	-	False	True	False	True	97140	79794003	67.474	79794003	229800
+36	com.jdd.motorfans	3.69.00	ndk	1	af88b2c19b7d645c448e1a8808adc34a5df2f6950c75da39252253ea61c8e0d5	left-app	arm64-v8a	True	True	-	-	-	-	False	False	False	-	-	-	-	-	-
+36	com.jdd.motorfans	3.69.00	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	left-app	arm64-v8a	True	True	-	-	-	-	False	False	False	True	37740602	37165	570.809	7890	1570
+36	com.vgjump.jump	3.30.47	ndk	1	af88b2c19b7d645c448e1a8808adc34a5df2f6950c75da39252253ea61c8e0d5	feature-observed	arm64-v8a	True	True	True	True	True	True	False	False	True	-	-	-	-	-	-
+36	com.vgjump.jump	3.30.47	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	feature-observed	arm64-v8a	True	True	True	True	True	True	False	False	True	True	355669	2400687	20.922	2400687	918
+37	com.baidu.searchbox	15.88.0.10	ndk	1	addd8524d98d8d2c8844a7881b05033616f3e03098bb9eb9c9c62a699e6ddd0e	left-app	arm64-v8a	True	True	-	-	-	-	False	False	False	-	-	-	-	-	-
+37	com.baidu.searchbox	15.88.0.10	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	no-control	arm64-v8a	True	-	-	True	True	True	False	False	True	True	2097100	6	0.006	0	0
+37	com.gotokeep.keep	9.1.170	ndk	1	addd8524d98d8d2c8844a7881b05033616f3e03098bb9eb9c9c62a699e6ddd0e	tap-only	arm64-v8a	True	True	-	True	True	True	False	False	True	-	-	-	-	-	-
+37	com.gotokeep.keep	9.1.170	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	anr	arm64-v8a	-	-	-	-	-	-	False	True	False	True	91416	79081422	80.222	79081422	93259
+37	com.jdd.motorfans	3.69.00	ndk	1	addd8524d98d8d2c8844a7881b05033616f3e03098bb9eb9c9c62a699e6ddd0e	lost-focus	arm64-v8a	True	True	-	-	-	-	False	False	False	-	-	-	-	-	-
+37	com.jdd.motorfans	3.69.00	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	lost-focus	arm64-v8a	True	True	-	-	-	-	False	False	False	True	40014301	39057	2423.494	7890	1570
+37	com.vgjump.jump	3.30.47	ndk	1	addd8524d98d8d2c8844a7881b05033616f3e03098bb9eb9c9c62a699e6ddd0e	feature-observed	arm64-v8a	True	True	True	True	True	True	False	False	True	-	-	-	-	-	-
+37	com.vgjump.jump	3.30.47	aotc	2	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7	feature-observed	arm64-v8a	True	True	True	True	True	True	False	False	True	True	356285	2434637	236.934	2434637	918

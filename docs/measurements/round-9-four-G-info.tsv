@@ -1,0 +1,3 @@
+build	api	run	shard	artifact_sha256	cpu	fingerprint	order	bridge_sha256
+G	36	53286532261	store-0	989a449a072e8d9f24dd5b2b9663c6c14314633412f4507e4e819830c3240331	Intel(R) Xeon(R) 6975P-C	google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/14574095:userdebug/dev-keys	ndk,aotc,houdini,native	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7
+G	37	53288981394	store-1	10aeddb95dc14a3002bcf362500030e11f0921f1020b3a71cb169961d7f6c39d	Intel(R) Xeon(R) 6975P-C	google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A3/16571990:userdebug/dev-keys	houdini,native,ndk,aotc	ebf9f079b21a6c108bc7177181789c88d267f37ee3c205018bdba8e30f5972a7
