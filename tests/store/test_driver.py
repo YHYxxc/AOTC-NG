@@ -844,6 +844,18 @@ class DriverTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 report.read_results(Path(root), 2)
 
+    def test_summary_requires_the_same_recovery_evidence_as_the_matrix(self):
+        ok = dict(status="tap-only", opened=True, background=True, resumed=True,
+                  same_process=True, crash=False, anr=False, actions=[], tapped=True)
+        rows = [ok] + [{k: v for k, v in ok.items() if k != field}
+                       for field in ("opened", "background", "resumed", "same_process", "crash", "anr")]
+        rows.extend((dict(ok, crash=True), dict(ok, anr=True), dict(ok, opened=False)))
+        records = {("aotc", str(i), "36"): dict(r, package=str(i)) for i, r in enumerate(rows)}
+        self.assertEqual([daily_matrix.recovered(r) for r in rows], [True] + [False] * (len(rows) - 1))
+        with contextlib.redirect_stdout(io.StringIO()) as summary:
+            report.summarize(records)
+        self.assertIn("same process after Home 1 with click 1", summary.getvalue())
+
     def test_evidence(self):
         with TemporaryDirectory() as root:
             path = Path(root) / "store-0" / "aotc" / "results.jsonl"
@@ -853,6 +865,9 @@ class DriverTest(unittest.TestCase):
                          tap=["scroll", 1, 2, 3, 4],
                          failures=["E aotc-fatal: NO_CODE outside guest text: " + value for value in (
                              "libart.so+0x923290 (symbol) LR=0x20", "libart.so+0x923290",
+                             "linker64+0x18f8f0 (unknown) LR=0x400025d1ec", "linker64+0x18f8f0",
+                             "/system/bin/linker64+0x1", "otherlinker64+0x1", "linker64+0x12xx",
+                             "linker64+0x123456789abcdef01", "linker64+0x19bff0 (other)",
                              "/data/private.so+0x1", "bad.so+0x123xyz", "libart.so+0x94afd0 (other)")]),
                     dict(mode="aotc", package="c", status="observed", tapped=True,
                          tap=["Settings", 10, 20], missing=["regcomp"],
@@ -869,7 +884,8 @@ class DriverTest(unittest.TestCase):
             self.assertNotIn("platform_misses", app)
             host = records["aotc", "b", "-"]
             self.assertEqual(host["bridge_errors"], "NO_CODE")
-            self.assertEqual(host["platform_misses"], "libart.so+0x923290,libart.so+0x94afd0")
+            self.assertEqual(host["platform_misses"],
+                             "libart.so+0x923290,linker64+0x18f8f0,linker64+0x19bff0,libart.so+0x94afd0")
             self.assertEqual((app["backend_calls"], app["object_hits"], app["dispatch_entries"],
                               app["translation_ms"], app["missing_imports"]), (2, 1, 49, 1.7, "regcomp"))
             with path.open("a") as out:

@@ -7,7 +7,7 @@ import re
 import sys
 
 from fetch_qq import manifest
-from report import read_results
+from report import read_results, recovered
 from yingyongbao import TRANSLATE
 
 APIS = ("36", "37")
@@ -21,12 +21,6 @@ COLUMNS = ("api", "package", "version", "status", "abi", "loaded", "opened", "ba
            "static_build_ms", "static_load_ms", "jit_ms", "compile_wait_ms", "cold_ms", "display_ms", "fault_blocks",
            "dynamic_calls", "dynamic_builds", "dynamic_links", "dynamic_changes", "dynamic_ms",
            "fault_instructions", "bridge_errors", "shard", "bridge_sha256")
-
-
-def recovered(row):
-    return (row["status"] in {"feature-observed", "tap-only", "no-control"}
-            and all(row.get(k) is True for k in ("opened", "background", "resumed", "same_process"))
-            and all(row.get(k) is False for k in ("crash", "anr")))
 
 
 def listening_observed(row):

@@ -136,10 +136,10 @@ def read_results(folder, restart=0, *, include_timings=True, unprepared=False):
                 if errors:
                     row["bridge_errors"] = ",".join(dict.fromkeys(errors))
                 # Keep bridge_errors byte-compatible with the pinned daily matrix.
-                # Outside-window failures include a host ELF offset after the
-                # category. Do not publish symbol text, paths or return addresses.
+                # Android's 64-bit linker has no .so suffix. Keep only its
+                # basename or a library name and the relative ELF offset.
                 misses = re.findall(r"aotc-fatal: NO_CODE outside guest text: "
-                                    r"([A-Za-z0-9_][A-Za-z0-9_.+-]*\.so\+0x[0-9a-fA-F]+)(?= |$)",
+                                    r"((?:linker64|[A-Za-z0-9_][A-Za-z0-9_.+-]*\.so)\+0x[0-9a-fA-F]{1,16})(?= |$)",
                                     failures, re.MULTILINE)
                 if misses:
                     row["platform_misses"] = ",".join(dict.fromkeys(misses))
@@ -159,6 +159,12 @@ def read_results(folder, restart=0, *, include_timings=True, unprepared=False):
     return records
 
 
+def recovered(row):
+    return (row["status"] in {"feature-observed", "tap-only", "no-control"}
+            and all(row.get(k) is True for k in ("opened", "background", "resumed", "same_process"))
+            and all(row.get(k) is False for k in ("crash", "anr")))
+
+
 def summarize(records, restart=0):
     for mode in sorted({m for m, _, _ in records}):
         rows = [r for (m, _, _), r in records.items() if m == mode]
@@ -173,9 +179,7 @@ def summarize(records, restart=0):
             for field in ("aot_ready", "privacy", "guest", "feature", "feature_changed", "background", "resumed",
                           "playback", "crash", "anr"):
                 print(field, sum(bool(r.get(field)) for r in rows), end="  ")
-            survived = [r for r in rows if r["status"] in {"feature-observed", "tap-only", "no-control"}
-                        and r.get("background") and r.get("resumed") and r.get("same_process")
-                        and not r.get("crash") and not r.get("anr")]
+            survived = [r for r in rows if recovered(r)]
             print("\nsame process after Home", len(survived), "with click", sum(bool(r.get("tapped")) for r in survived),
                   "with feature change", sum(bool(r.get("feature_changed")) for r in survived))
             continue
