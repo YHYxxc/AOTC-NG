@@ -8,8 +8,10 @@ import xml.etree.ElementTree as ET
 
 import navigation
 
-FEATURES = (
+PLAY_CONTROLS = (
     "本地播放", "播放", "试听", "立即播放", "播放全部", "开始播放", "继续播放", "Play", "Play all",
+)
+FEATURES = PLAY_CONTROLS + (
     "本地音乐", "本地视频", "开始游戏", "练习", "单机模式", "离线模式",
     "本地", "影视", "综艺", "音乐", "视频", "精选", "排行榜", "文件", "文件夹", "书架", "书库", "阅读", "分类", "发现", "推荐", "搜索", "日历", "工具",
     "每日一句", "频道", "要闻", "热门", "榜单", "歌曲", "书城", "漫画", "首页", "本地文件", "我的音乐",
@@ -513,7 +515,7 @@ def exercise(row, folder, component, pid):
                 continue
             if translate:
                 continue
-            if label in {"播放", "本地播放", "试听", "立即播放", "播放全部", "开始播放", "继续播放", "Play", "Play all"}:
+            if label in PLAY_CONTROLS:
                 for attempt in range(3):
                     if attempt:
                         time.sleep(3)

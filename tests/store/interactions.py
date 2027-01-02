@@ -4,10 +4,10 @@ import csv
 import json
 from pathlib import Path
 
-from daily_matrix import APIS, COLUMNS, INCOMPLETE, manifest, matrix, read_results
+from daily_matrix import APIS, COLUMNS, INCOMPLETE, listening_pass, manifest, matrix, read_results, translation_pass
 from navigation import GUIDE, KAISHU, ROUTES, filter_pass
 from replay_daily import load
-from yingyongbao import AGREE, FEATURES, GUEST
+from yingyongbao import AGREE, FEATURES, GUEST, PLAY_CONTROLS
 
 # Export only test controls. Never copy arbitrary UI text, coordinates or device logs.
 CONTROLS = {
@@ -18,6 +18,23 @@ CONTROLS = {
     "feature": FEATURES + ("Translate text",),
 }
 HEADER = ["api", "package", "version", "shard", "actions"]
+
+
+def check_tasks(row, events):
+    """Reconstruct the two feature assertions from this assignment alone."""
+    controls = {event[1] for event in events if event[0] == "feature"}
+    evidence = dict(row, feature=bool(controls))
+    # TSV uses '-' for fields not emitted by the driver.
+    progress = row.get("media_progress_ms")
+    if isinstance(progress, str) and progress.isascii() and progress.isdecimal():
+        evidence["media_progress_ms"] = int(progress)
+    if row.get("translation_error") == "-":
+        evidence.pop("translation_error")
+    listening = not controls.isdisjoint(PLAY_CONTROLS) and listening_pass(evidence)
+    translated = "Translate text" in controls and translation_pass(evidence)
+    for field, passed in (("listening_pass", listening), ("translation_pass", translated)):
+        if (row[field] is True) != passed:
+            raise ValueError(f"inconsistent {field} for {row['package']}")
 
 
 def classify(row, events):
@@ -63,6 +80,7 @@ def classify(row, events):
     for field, flag in (("tapped", "tap"), ("feature_changed", "feature_change")):
         if (row[field] is True) != (flag in flags):
             raise ValueError(f"inconsistent {field} for {row['package']}")
+    check_tasks(row, events)
     if row["arm64_executed"] is True and row["recovered"] is True:
         flags.add("arm64_resume")
         if verified:

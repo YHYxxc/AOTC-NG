@@ -1033,6 +1033,35 @@ class InteractionTest(unittest.TestCase):
         by_key = {("36", "a"): flags, ("37", "a"): failed, ("36", "b"): flags, ("37", "b"): flags}
         self.assertEqual(list(map(len, interactions.groups(by_key, "change_arm64_resume"))), [2, 1, 2, 1])
 
+    def test_replay_requires_the_play_control_and_all_player_evidence(self):
+        row = dict(self.row, package="com.xs.fm", version="6.8.6.32", status="feature-observed",
+                   opened=True, background=True, same_process=True, resumed=True, crash=False, anr=False,
+                   playback=True, audio_active=True, paused=True, played_again=True, background_playing=True,
+                   background_audio=True, media_progress_ms="6323", listening_pass=True)
+        events = [["feature", "播放", 0.01]]
+        self.assertIn("listening_pass", interactions.classify(row, events))
+        for change in (dict(media_progress_ms="0"), dict(media_progress_ms="1.5"), dict(media_progress_ms=True),
+                       dict(background_audio=False), dict(paused=False), dict(arm64_executed=False),
+                       dict(listening_pass=False), dict(package="other")):
+            with self.assertRaisesRegex(ValueError, "listening_pass"):
+                interactions.classify({**row, **change}, events)
+        with self.assertRaisesRegex(ValueError, "listening_pass"):
+            interactions.classify(row, [["feature", "音乐", 0.01]])
+
+    def test_replay_requires_a_verified_query_without_a_reported_error(self):
+        pkg, version = yingyongbao.TRANSLATE
+        row = dict(self.row, package=pkg, version=version, status="feature-observed",
+                   opened=True, background=True, same_process=True, resumed=True, crash=False, anr=False,
+                   query_entered=True, translation_verified=True, translation_error="-", translation_pass=True)
+        events = [["feature", "Translate text", 0.01]]
+        self.assertIn("translation_pass", interactions.classify(row, events))
+        for change in (dict(translation_error=True), dict(query_entered=False), dict(translation_verified=False),
+                       dict(version="unknown"), dict(same_process=False)):
+            with self.assertRaisesRegex(ValueError, "translation_pass"):
+                interactions.classify({**row, **change}, events)
+        with self.assertRaisesRegex(ValueError, "translation_pass"):
+            interactions.classify(row, [["feature", "Search", 0.01]])
+
     def test_reject_inconsistent_or_invalid_actions(self):
         for events in ([], [["feature", "同意", 0]], [["feature", "发现", 0.5]],
                        [["feature", "发现", True]], [["guest", "Skip", float("nan")]],
