@@ -2,7 +2,15 @@
 
 [中文](HYBRID.md) · [Build and test](BUILD.en.md) · [Targeted app observations](measurements/followup-2b57d4c.tsv)
 
-## Scope at [27df6ec](review/round-4.en.md)
+## Round 9 runtime
+
+The [integrated build](review/round-9-runtime.en.md) still loads static objects first. Direct calls and tail branches between ARM64 functions consult the dispatch table. When guest code rewrites an ELF page, the bridge withdraws affected entries so existing callers cannot keep using an old target. This increases observed dispatch counts independently of the amount of computation.
+
+- `hybrid` tracks private anonymous pages and private executable file mappings made through guest libc `mmap`. Raw file-backed executable SVC mappings remain denied. The host never executes guest instruction bytes directly.
+- An arena starts with 1,024 entries. When full it is replaced, growing up to 4,096 entries. Each thread using dynamic links gets 1,024 slots. Writable code is checked instruction by instruction. Active users pin retired arenas.
+- `static`, `prepare` and `load-only` keep dynamic execution off. Static objects also use the new call policy. Objects built with the previous policy use different cache keys. Run preparation again before using `load-only` after an upgrade. Mutable code generation and initial loading are separate measurements.
+
+## Round 4 implementation and measurements at [27df6ec](review/round-4.en.md)
 
 ScarletNX translates ARM64 ELF text ahead of execution. A failed static build still fails the load. The default `hybrid` mode can recover missing entries in translated immutable text and translate private anonymous code created by the guest. The other three modes (`static`, `prepare`, `load-only`) do not install the dynamic dispatch and cache maintenance callbacks.
 

@@ -6,42 +6,24 @@ AOTC-NG（Ahead-Of-Time Compilation，Next Generation）是面向 Android x86-64
 
 默认在库首次加载时完成静态翻译，再运行构造器。也可以用 `aotc-prepare` 在应用启动前生成对象。再次加载时，桥接层根据代码内容、地址、入口和编译配置匹配缓存，重定位并校验对象，再发布可调用入口。
 
-[翻译模式和限制](docs/HOW-TO-EDIT.md)　默认使用 `hybrid`，以 ScarletNX 静态 AOT 为主。JIT 补编已翻译只读 ELF 中的遗漏入口，并按需翻译来宾申请的私有匿名代码页。可写可执行页逐条核验，修改已装载 ELF 仍有限制。用 `AOTC_MODE=static` 关闭动态路径。详见[混合运行时与验收](docs/HYBRID.md)。
+[翻译模式和限制](docs/HOW-TO-EDIT.md)　默认使用 `hybrid`，以 ScarletNX 静态 AOT 为主。JIT 补编已翻译只读 ELF 中的遗漏入口，并按需翻译来宾创建的私有匿名代码页和通过 libc 映射的私有可执行文件页。可写可执行页逐条核验，修改已装载 ELF 仍有限制。用 `AOTC_MODE=static` 关闭动态路径。详见[混合运行时与验收](docs/HYBRID.md)。
 
 ## 测试进展
 
-**[第九轮组件启动测试](docs/review/activity-test.md)** 在 Android 11（API 30）x86-64 模拟器上对 119 款可安装应用宝 ARM64 应用的 4113 个组件逐个启动，并与上一版 `28fccf09` 逐项对比（启动成功 3106 对 3078）。这是独立于 [tests/store](tests/store/README.md) 应用回归的新测试，结果不能与第 1–8 轮直接比较。本分支代码改动与验证见[第九轮记录](docs/review/round-9.md)。
+**[第九轮集成验证](docs/review/round-9-runtime.md)** 使用 `c5ca2cd` 的运行时和配套预构建。[PR #10](https://github.com/YHYxxc/AOTC-NG/pull/10) 修复了代码页改写后直接调用和尾跳转仍可到达旧入口的问题。[双系统对照](docs/measurements/round-9-rewrite.tsv)在旧版复现，在作者原包和整合版通过。使用 `load-only` 前请重新预编译。
 
-**[第八轮双系统回归](docs/review/round-8.md)** 使用 `d07253b` 的预构建，对固定的 120 款应用宝应用各安排两组测试。[全部 240 条记录](docs/measurements/daily-d07253b.tsv)包含 13 组缺测。[点击记录](docs/measurements/actions-d07253b.tsv)区分了同意弹窗、点击功能控件和导航结果。
-
-| 每列 120 款 | Android 16 QPR2 | Android 17 | 两边均满足 |
+| 固定 120 款应用宝应用 | Android 16 QPR2 | Android 17 | 两边均满足 |
 |---|---:|---:|---:|
-| 进入前台 | 95 | 96 | 95 |
-| 确认执行 ARM64 且原进程无崩溃、无 ANR 恢复 | 66 | 64 | 58 |
-| 功能点击后画面变化且满足上述恢复条件 | 10 | 9 | 7 |
-| 完成预定的导航路线且满足上述恢复条件 | 3 | 4 | 2 |
+| 进入前台 | 99 | 97 | 96 |
+| 确认执行 ARM64，原进程无崩溃、无 ANR 恢复 | 68 | 69 | 63 |
+| 功能点击后画面变化且满足上述恢复条件 | 10 | 13 | 10 |
+| 完成预定导航路线且满足上述恢复条件 | 2 | 4 | 2 |
 
-与第四轮共同有完整记录的样本中，16 QPR2 的 ARM64 恢复增加 9 款，17 减少 3 款。17 的 ANR 从 7 增至 11。番茄畅听仅在 16 QPR2 完成播放操作验证，尚未验证哔哩哔哩视频播放。大工作集的重复翻译减少，首次执行仍有退化。详见报告中的条件和原始样本。
+双系统 ARM64 恢复从[第八轮](docs/review/round-8.md)的 58 款增至 63 款。[首测 240 组](docs/measurements/daily-c5ca2cd.tsv)，[补测 18 组](docs/measurements/retry-c5ca2cd.tsv)，仍有 12 组缺测。画面变化不能证明功能完成。[操作记录](docs/measurements/actions-c5ca2cd.tsv)中番茄畅听两边通过了播放、暂停、继续和后台播放，独立对照有一次进度为零。哔哩哔哩仍未验证视频播放。
 
-**[第七轮专项复测](docs/review/round-7.md)** 在 Android 16 QPR2 和 17 上验证了对象加载器候选版。当时主线保留 `85039f3` 预构建，更新了 ANR 主线程识别和 PDF 预览检查。本轮未重跑 120 款应用。
+九项计算任务的综合耗时分别是原生 x86-64 的 1.17 和 1.27 倍。与 Houdini 对比，16 QPR2 耗时高 35.1%，17 低 15.6%。测试范围和失败样本见[完整报告](docs/review/round-9-runtime.md)。另有 [Android 11 组件测试](docs/review/activity-test.md)，单独统计 119 款应用的 4,113 个组件。
 
-- [哔哩哔哩](docs/measurements/round-7-bili.tsv)候选版 12 次均进入前台并执行 ARM64，9 次 ANR。3 次正常恢复，其中 1 次还验证了两个标签往返。未验证视频播放。
-- [小白 PDF](docs/measurements/round-7-pdf.tsv)最后用同一脚本各测一次。Android 17 上两版都完成预览、翻页、恢复和返回书架。16 QPR2 上主线出现半灰页，候选版触发 OpenCV 崩溃。
-- [KOReader](docs/measurements/round-7-reader.tsv)候选版在两套系统上各匹配 9 帧，均未记录到 JIT 分派或补编。
-
-**[第六轮专项复测](docs/review/round-6.md)** 使用 `85039f3` 的预构建，在 Android 16 QPR2 和 17 的 x86-64 模拟器上复测了三款 ARM64 应用。下表按测试次数统计，未重跑全部 120 款。
-
-| 应用与测试项目 | Android 16 QPR2 | Android 17 |
-|---|---:|---:|
-| [哔哩哔哩](docs/measurements/round-6-bili.tsv) · 确认 ARM64 执行，原进程无崩溃、无 ANR 恢复 | 3/8 | 4/8 |
-| [小白 PDF](docs/measurements/round-6-pdf.tsv) · 标准三页原文预览、翻页及后台恢复 | 1/3 | 3/3 |
-| [KOReader](docs/measurements/reader-85039f3.tsv) · 打开文档、翻页、菜单和恢复 | 9 帧全部匹配 | 9 帧全部匹配 |
-
-哔哩哔哩 16 次均进入前台，9 次发生 ANR。采用新脚本的 12 次测试中，两套系统各有一次完成标签往返并恢复，尚未验证视频播放。小白 PDF 在 16 QPR2 出现过灰页和 OpenCV 崩溃。延长书架等待时间的两次试验均通过，单独计数。
-
-**[第五轮点击核实](docs/review/round-5.md)** 复核了[第四轮 120 款应用基线](docs/review/round-4.md)（`27df6ec`，含补测）。两套系统都能恢复的有 59 款，其中 57 款同时确认 ARM64 执行。再要求功能控件点击后画面变化至少 2%，则有 5 款满足。画面变化本身无法证明核心功能可用。
-
-[全部报告与审查记录](docs/review/README.md) · [固定样本与复测方法](tests/store/README.md) · [历史测试](docs/STATIC-AOT.md)
+[历史报告和源码审查](docs/review/README.md) · [样本与复算](tests/store/README.md) · [早期测试](docs/STATIC-AOT.md)
 
 ## 编入系统镜像
 

@@ -2,7 +2,7 @@
 
 [English](round-9.en.md) · [逐行审查记录](ledger.tsv) · [组件启动测试说明](activity-test.md)
 
-本分支以 `2c4a307`（第八轮发布）为基线，包含 `49cbc34`、`8c808d1` 和 `e302d8b` 三次提交。
+本文记录 [PR #10](https://github.com/YHYxxc/AOTC-NG/pull/10) 的原始改动和作者测试，基线为第八轮的 `2c4a307`。下文预构建摘要和审查进度对应 PR 提交时的版本。合入后的修正、新预构建和双系统应用结果见[第九轮集成验证](round-9-runtime.md)。
 
 ## 改动
 

@@ -2,7 +2,7 @@
 
 [中文](round-9.md) · [Review ledger](ledger.tsv) · [Activity launch test notes](activity-test.en.md)
 
-This branch is based on `2c4a307` (the round-eight publication) and adds three commits: `49cbc34`, `8c808d1` and `e302d8b`.
+This note records the original changes and author tests from [PR #10](https://github.com/YHYxxc/AOTC-NG/pull/10) against round eight (`2c4a307`). Its prebuilt digest and review coverage refer to the submission. See [round 9 integration](round-9-runtime.en.md) for follow-up fixes, the rebuilt package and dual-release app results.
 
 ## Changes
 

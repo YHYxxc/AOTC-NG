@@ -7,8 +7,8 @@ path	kind	blob	lines	reviewed
 Android.mk	source	0875d1a2fcb624a47d5c2db230e582b841a1b65e	51	51
 CREDITS.md	documentation	0b80ae469141356d3c4f06aa2feb801bc0b05ffc	182	0
 LICENSE	documentation	f288702d2fa16d3cdf0035b15a9fcbc552cd88e7	674	0
-README.en.md	documentation	c3f831e4c478728bd796dddd371bc498c4802903	77	0
-README.md	documentation	c34fdaa26d99e4c00af1ac22afec168fe1058429	77	0
+README.en.md	documentation	455b8e366d23f6a45aac7a262dcf4830bfac9fa8	59	0
+README.md	documentation	efdb3557568e1dc08b9156903c9506f8dc2d42ce	59	0
 aotc-ng.mk	source	091eb35841876f1036e609caaca79e2a69f8e8b0	6	6
 docs/ANDROID16-17.en.md	documentation	f9d1f7b314c404e0000091f875c32435ba30f413	52	0
 docs/ANDROID16-17.md	documentation	9e908f79ddfa6d842ff8c880625369195a1f14b7	52	0
@@ -16,8 +16,8 @@ docs/BUILD.en.md	documentation	2a8ae48863e2e738a34865a58878c8692300e1dd	68	0
 docs/BUILD.md	documentation	45e0453137508f18ec0714b20337cec985791186	68	0
 docs/HOW-TO-EDIT.en.md	documentation	d9910a09f13c6bd632f15227c3cc1135c4a1a523	57	0
 docs/HOW-TO-EDIT.md	documentation	5f82069b8cca8f82beda64fbaea6c0b4ed235fc1	57	0
-docs/HYBRID.en.md	documentation	627bc2212fdab4211b1bfebc4310b4662b2832a6	39	0
-docs/HYBRID.md	documentation	e42efcf1c73af0763315faee94078e4a7df02d18	67	0
+docs/HYBRID.en.md	documentation	1afbaadae37e7b8bf7326bea0020ff75007dbc7b	47	0
+docs/HYBRID.md	documentation	e304fb5c17bdf9224e82795f3b5810a97c66ab25	75	0
 docs/RESULTS.en.md	documentation	64daa8c6433d34a57a922227574eea2ef1828e6f	68	0
 docs/RESULTS.md	documentation	3b6842680cc2d35689cc87495d5a2292ba2c8658	68	0
 docs/STATIC-AOT.en.md	documentation	72fb585d390e7d8ed54ecb8618addb816b445110	176	0
@@ -215,8 +215,8 @@ docs/measurements/workloads-b2e0687-matched.tsv	data	6bfe3e5bc686ca54fe155f20bee
 docs/measurements/workloads-be06192.tsv	data	5687303e5aef944f3c4b659e20fdd7e92fe8ee98	865	0
 docs/measurements/xbreader-27df6ec.tsv	data	66ee85f67594b8d178a9b73d1283ad81e7bd95c9	9	0
 docs/measurements/yingyongbao.tsv	data	39096f03a4bb18f41f4133af50e7a1d6bf1feeb1	274	0
-docs/review/README.en.md	documentation	178aeea6a167041463c334616f973a8ec7ed63a2	32	0
-docs/review/README.md	documentation	36ca33027fa47d88284ac8d959ea6bfd0b0c5a94	41	0
+docs/review/README.en.md	documentation	1cb4f76914544631f9a81d24021ebb4579e6ac66	32	0
+docs/review/README.md	documentation	bd9173c0e1240bc50288e0b20d38fa5bb299a49b	41	0
 docs/review/activity-test.en.md	documentation	97316c54af34bb27a1611ebf714638840aed235a	68	0
 docs/review/activity-test.md	documentation	d2bc56d14af62af180052471369d50b366d0febd	68	0
 docs/review/ledger.tsv	data	93b56306bf331ee62afb3c6867a5be944d428cea	393	0
@@ -236,8 +236,10 @@ docs/review/round-7.en.md	documentation	c0d58f12afeabd1bbffab8d370eba84c3c522cdd
 docs/review/round-7.md	documentation	f20f18ef49d9879684eb9b928c536f1b9f5774ed	70	0
 docs/review/round-8.en.md	documentation	70d24876148f82ee00ff16dcdeff2571448cf3ef	122	0
 docs/review/round-8.md	documentation	0f6122184443d5d484bf493358313428957269c5	122	0
-docs/review/round-9.en.md	documentation	ec68630eeb45bb0e52ad0902fa945282e1b4a303	31	0
-docs/review/round-9.md	documentation	2f999d5d5ba747e6814e08fe3a4eb76c3544d17b	31	0
+docs/review/round-9-runtime.en.md	documentation	2db604ed5ec0b5e000954b331a96bc4bff65e858	128	0
+docs/review/round-9-runtime.md	documentation	40d515d5201a19038d5933e8ce1bdafa6caed157	128	0
+docs/review/round-9.en.md	documentation	4d7434831a8a308ac06037244796e0397254234e	31	0
+docs/review/round-9.md	documentation	3e53cf53e57bfae537f6f13dd0976e07e228feb4	31	0
 docs/review/unverified-history.tsv	data	9a1d69c6766d30c02dde52e4c10f98d2fbe783ff	2	0
 engine/src/android/bridge/activity.c	source	057af9c020d3ab059628ef189f15e1d4fe6e28c9	189	189
 engine/src/android/bridge/activity.h	source	852dfca9a6d8c3eed9d115511f0bc2978cf538c8	9	9
